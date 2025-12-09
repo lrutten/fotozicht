@@ -90,6 +90,7 @@ class Personen
 {
 public:
    Personen();
+   ~Personen();
    void voegbij(Persoon *p);
    Persoon *zoek(double x, double y);
    
@@ -99,6 +100,14 @@ private:
 
 Personen::Personen()
 {
+}
+
+Personen::~Personen()
+{
+   for (Persoon *p: personen)
+   {
+      delete p;
+   }
 }
 
 void Personen::voegbij(Persoon *p)
@@ -128,6 +137,7 @@ private:
 
 public:
    Venster(QWidget *parent = nullptr);
+   ~Venster();
    void update();
    std::string read_exiv2();
    std::string read_xmp();
@@ -188,8 +198,13 @@ void Venster::paintEvent(QPaintEvent *)
       double w = pixmap.width();
       double h = pixmap.height();
       painter.setFont(QFont("Times", 2.0/100.0*h, QFont::Bold));
+      painter.setPen(QColor(192, 0, 0));
       std::stringstream ss;
       ss << w << "x" << h;
+      if (personen != nullptr)
+      {
+         ss << " !";
+      }
       if (gevonden_persoon != nullptr)
       {
          ss << " " << gevonden_persoon->get_naam();
@@ -272,25 +287,37 @@ void Venster::mouseMoveEvent(QMouseEvent *event)
 
 void Venster::keyPressEvent(QKeyEvent *event)
 {
-   if (event->key() == Qt::Key_R)
+   if (event->key() == Qt::Key_Right)
    {
       if (huidig < bestanden.size() - 1)
       {
          huidig++;
          std::string mano = read_xmp();
+         if (personen != nullptr)
+         {
+            delete personen;
+            personen = nullptr;
+         }
          personen = maak_personen(mano);
          repaint();
+         setWindowTitle(bestanden[huidig].c_str());
       }
    }
    else
-   if (event->key() == Qt::Key_T)
+   if (event->key() == Qt::Key_Left)
    {
       if (huidig > 0)
       {
          huidig--;
          std::string mano = read_xmp();
+         if (personen != nullptr)
+         {
+            delete personen;
+            personen = nullptr;
+         }
          personen = maak_personen(mano);
          repaint();
+         setWindowTitle(bestanden[huidig].c_str());
       }
    }
 }
@@ -307,8 +334,21 @@ Venster::Venster(QWidget *parent)
    std::string mano = read_xmp();
    std::cout << "mano " << mano << "\n";
    personen = maak_personen(mano);
+
+   huidig = 0;
+   if (bestanden.size() > 0)
+   {
+      setWindowTitle(bestanden[huidig].c_str());
+   }
 }
 
+Venster::~Venster()
+{
+   if (personen != nullptr)
+   {
+      delete personen;
+   }
+}
 
 std::string Venster::read_exiv2()
 {
@@ -470,6 +510,8 @@ void Venster::lijst_bestanden()
          bestanden.push_back(entry.path().string());
       }
    }
+   
+   sort(bestanden.begin(), bestanden.end());
 }
    
 

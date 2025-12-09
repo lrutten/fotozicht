@@ -1,5 +1,8 @@
 all: build
 
+lsp:
+	cmake -S . -G "Unix Makefiles" -B cmake
+
 rebuild: src/fotozicht.cpp
 	cd build;make
 
